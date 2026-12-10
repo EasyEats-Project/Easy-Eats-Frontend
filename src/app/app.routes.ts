@@ -20,6 +20,13 @@ export const routes: Routes = [
 
   { path: 'login', component: Login, canActivate: [loginGuard] },
 
+  // Cardápio digital aberto pelo QR Code: público, sem login
+  {
+    path: 'cardapio',
+    title: 'Cardápio',
+    loadComponent: () => import('./cardapio-publico/cardapio-publico').then((m) => m.CardapioPublicoPage),
+  },
+
   {
     path: '',
     component: AppLayout,
@@ -137,6 +144,13 @@ export const routes: Routes = [
         title: 'Lançamentos do Caixa',
         canActivate: [perfilGuard(PERFIS_GESTAO)],
         loadComponent: () => import('./gestao-financeira/gestao-financeira').then((m) => m.GestaoFinanceira),
+      },
+      {
+        path: 'integracao-whatsapp',
+        title: 'WhatsApp',
+        canActivate: [perfilGuard(PERFIS_GESTAO)],
+        loadComponent: () =>
+          import('./integracao-whatsapp/integracao-whatsapp').then((m) => m.IntegracaoWhatsapp),
       },
       // Somente Administrador
       {
