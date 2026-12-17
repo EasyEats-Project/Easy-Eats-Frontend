@@ -26,6 +26,7 @@
 | Categorias (`/categorias`) | Admin/Gerente | `GET/POST/PUT /categorias`, `PATCH /categorias/{id}/inativar` |
 | Ficha Técnica (`/ficha-tecnica`) | Admin/Gerente | `GET/POST/DELETE /produto-ingrediente`, `GET /produto`, `GET /ingredientes` |
 | Financeiro (`/financeiro`) | Admin/Gerente | `GET /vendas/resumo`, `GET /vendas?status=FINALIZADA`, `GET /vendas/abertas` (faturamento = vendas finalizadas) |
+| Delivery (`/delivery`) | Admin/Gerente | `GET /vendas/abertas` (só `DELIVERY`), `GET /pedido` (situação na cozinha), `GET /vendas?tipo=DELIVERY` (histórico) |
 | Usuários (`/usuarios`) | Admin | `GET/POST /usuarios` |
 | Conta da mesa ou retirada (`/conta/:id`) | todos (cancelar: Admin/Gerente) | `GET /vendas/{id}`, `POST /vendas/{id}/pagamentos`, `DELETE /vendas/{id}/pagamentos/{id}`, `POST /vendas/{id}/finalizar`, `POST /vendas/{id}/cancelar` |
 | Caixa (`/caixa`) | todos (sangria e fechamento: Admin/Gerente) | `GET /caixa/atual`, `POST /caixa/abrir`, `POST /caixa/{id}/movimentacoes`, `POST /caixa/{id}/fechar`, `GET /caixa/movimentacoes` |

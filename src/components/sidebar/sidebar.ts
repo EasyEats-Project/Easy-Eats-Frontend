@@ -47,6 +47,7 @@ export class Sidebar {
       filhos: [
         { label: 'Novo Pedido', icon: 'bi-plus-circle', rota: '/novo-pedido', cor: '#ea580c' },
         { label: 'Mesas', icon: 'bi-grid-3x3-gap', rota: '/mesas', cor: '#ea580c' },
+        { label: 'Delivery', icon: 'bi-scooter', rota: '/delivery', cor: '#ea580c', perfis: PERFIS_GESTAO },
         { label: 'Histórico de Pedidos', icon: 'bi-clock-history', rota: '/historico-vendas', cor: '#ea580c' },
         { label: 'Relatório de Pedidos', icon: 'bi-bar-chart-line', rota: '/relatorio-pedidos', cor: '#ea580c', perfis: PERFIS_GESTAO },
       ],

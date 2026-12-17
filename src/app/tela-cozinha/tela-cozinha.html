@@ -53,11 +53,14 @@
 </div>
 
 <ng-template #cartao let-comanda let-acao="acao" let-icone="icone">
-  <article class="cartao">
+  <article class="cartao" [class.delivery]="comanda.tipoVenda === 'DELIVERY'">
     <div class="cartao-topo">
       <strong>#{{ comanda.id }} · {{ identificacao(comanda) }}</strong>
       <span>{{ comanda.dataCriacao ? (comanda.dataCriacao | date: 'HH:mm') : '' }}</span>
     </div>
+    @if (comanda.tipoVenda === 'DELIVERY') {
+      <span class="badge roxo badge-delivery"><i class="bi bi-scooter"></i> Delivery</span>
+    }
     @if (comanda.nomeCliente && comanda.mesa) {
       <span class="cartao-cliente"><i class="bi bi-person"></i> {{ comanda.nomeCliente }}</span>
     }

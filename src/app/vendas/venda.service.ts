@@ -143,6 +143,7 @@ export interface ResumoVendas {
 
 export interface FiltroVendas {
   status?: StatusVenda | null;
+  tipo?: TipoVenda | null;
   mesaId?: number | null;
   usuario?: string;
   inicio?: string;
@@ -225,6 +226,7 @@ export class VendaService {
   listar(filtro: FiltroVendas, pagina: number, tamanho: number): Observable<Pagina<VendaResumo>> {
     const params = parametros({
       status: filtro.status,
+      tipo: filtro.tipo,
       mesaId: filtro.mesaId,
       usuario: filtro.usuario,
       inicio: filtro.inicio,

@@ -23,6 +23,7 @@ describe('app.routes', () => {
     'caixa-historico',
     'caixa-relatorio/:id',
     'financeiro',
+    'delivery',
   ];
 
   it.each(destinosUsados)('registra a rota %s', (destino) => {

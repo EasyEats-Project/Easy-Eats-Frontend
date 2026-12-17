@@ -1,56 +1,155 @@
 <div class="pagina">
   <header class="topo">
-    <h1>Delivery Dashboard</h1>
-    <p>Acompanhamento em tempo real das entregas em andamento</p>
+    <div>
+      <h1><i class="bi bi-scooter"></i> Delivery</h1>
+      <p>Pedidos de entrega feitos pelo cardápio online. Os em aberto atualizam sozinhos a cada 30 segundos.</p>
+    </div>
+    <div class="topo-acoes">
+      <button type="button" class="btn btn-secundario" (click)="atualizar()" [disabled]="carregandoAbertos()">
+        <i class="bi bi-arrow-clockwise"></i> Atualizar
+      </button>
+    </div>
   </header>
+
+  @if (erro()) {
+    <div class="alerta alerta-erro" role="alert">
+      <i class="bi bi-exclamation-circle"></i>
+      <span class="alerta-texto">{{ erro() }}</span>
+      <button type="button" class="alerta-fechar" (click)="erro.set(null)" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
+    </div>
+  }
 
   <div class="grid-stats">
     <div class="stat-card">
-      <div class="stat-label">Pedidos em Rota</div>
-      <div class="stat-valor">{{ pedidosEmRota }}</div>
+      <div class="stat-icon roxo"><i class="bi bi-scooter"></i></div>
+      <div>
+        <div class="stat-valor">{{ abertos().length }}</div>
+        <div class="stat-label">Em aberto</div>
+      </div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Tempo Médio de Entrega</div>
-      <div class="stat-valor">{{ tempoMedioEntrega }} min</div>
+      <div class="stat-icon laranja"><i class="bi bi-fire"></i></div>
+      <div>
+        <div class="stat-valor">{{ totalNaCozinha() }}</div>
+        <div class="stat-label">Na cozinha</div>
+      </div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Entregadores Ativos</div>
-      <div class="stat-valor">{{ entregadoresAtivos }}</div>
+      <div class="stat-icon verde"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <div class="stat-valor">{{ totalProntos() }}</div>
+        <div class="stat-label">Prontos para entrega</div>
+      </div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Entrega no Prazo</div>
-      <div class="stat-valor">{{ taxaNoPrazo }}%</div>
+      <div class="stat-icon azul"><i class="bi bi-cash-stack"></i></div>
+      <div>
+        <div class="stat-valor">{{ valorEmAberto() | currency: 'BRL' }}</div>
+        <div class="stat-label">A receber</div>
+      </div>
     </div>
   </div>
 
   <section class="painel">
-    <h3>Pedidos em Entrega</h3>
+    <h3>Em aberto</h3>
 
-    @if (pedidos.length) {
+    @if (carregandoAbertos()) {
+      <app-carregando texto="Carregando pedidos de delivery..."></app-carregando>
+    } @else {
       <div class="lista">
-        @for (pedido of pedidos; track pedido.cliente) {
+        @for (venda of abertos(); track venda.id) {
           <div class="linha">
-            <div class="dados-pedido">
-              <div class="cliente">
-                <i class="bi bi-person"></i>
-                {{ pedido.cliente }}
-              </div>
-              <div class="endereco">
-                <i class="bi bi-geo-alt"></i>
-                {{ pedido.endereco }}
-              </div>
-              <div class="entregador">
-                <i class="bi bi-bicycle"></i>
-                {{ pedido.entregador }}
-              </div>
+            <div class="linha-info">
+              <strong>
+                #{{ venda.id }} · {{ venda.nomeCliente || 'Sem nome' }}
+                <span class="badge {{ classeSituacao[situacao(venda)] }}">{{ situacaoLabel[situacao(venda)] }}</span>
+              </strong>
+              <span>
+                Pedido às {{ venda.dataAbertura | date: 'HH:mm' }} · {{ venda.valorTotal | currency: 'BRL' }}
+                @if (venda.formaPagamentoPrevista) {
+                  · Paga com {{ formaLabel[venda.formaPagamentoPrevista] }}
+                  @if (venda.trocoPara) {
+                    (troco para {{ venda.trocoPara | currency: 'BRL' }})
+                  }
+                }
+              </span>
+              @if (venda.telefoneCliente) {
+                <span><i class="bi bi-whatsapp"></i> {{ formatarTelefone(venda.telefoneCliente) }}</span>
+              }
+              @if (venda.enderecoEntrega) {
+                <span><i class="bi bi-geo-alt"></i> {{ venda.enderecoEntrega }}</span>
+              }
             </div>
-
-            <span class="badge" [ngClass]="classeBadge(pedido.status)">{{ pedido.status }}</span>
+            <div class="linha-acoes">
+              <a class="btn btn-secundario btn-sm" [routerLink]="['/conta', venda.id]" title="Receber e finalizar o pedido">
+                <i class="bi bi-receipt"></i> Conta
+              </a>
+            </div>
           </div>
+        } @empty {
+          <p class="vazio">Nenhum pedido de delivery em aberto.</p>
         }
       </div>
+    }
+  </section>
+
+  <section class="painel">
+    <div class="painel-cabecalho">
+      <h3>Histórico</h3>
+      <app-filtro-periodo (periodoChange)="aoMudarPeriodo($event)"></app-filtro-periodo>
+    </div>
+
+    @if (carregandoHistorico()) {
+      <app-carregando texto="Carregando histórico..."></app-carregando>
     } @else {
-      <p class="vazio">Nenhum pedido em entrega no momento.</p>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Cliente</th>
+              <th>Endereço</th>
+              <th>Pagamento</th>
+              <th>Situação</th>
+              <th class="num">Total</th>
+              <th class="acoes"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (venda of historico()?.itens ?? []; track venda.id) {
+              <tr>
+                <td class="num-pedido">#{{ venda.id }}<br /><small>{{ venda.dataAbertura | date: 'dd/MM/yyyy HH:mm' }}</small></td>
+                <td>{{ venda.nomeCliente || '—' }}</td>
+                <td class="endereco" [title]="venda.enderecoEntrega ?? ''">{{ venda.enderecoEntrega || '—' }}</td>
+                <td>{{ venda.formaPagamentoPrevista ? formaLabel[venda.formaPagamentoPrevista] : '—' }}</td>
+                <td><span class="badge {{ classeStatusVenda[venda.status] }}">{{ statusVendaLabel[venda.status] }}</span></td>
+                <td class="num">{{ venda.valorTotal | currency: 'BRL' }}</td>
+                <td class="acoes">
+                  <div>
+                    <a class="btn-icone" [routerLink]="['/conta', venda.id]" title="Ver a conta" aria-label="Ver a conta">
+                      <i class="bi bi-receipt"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7"><p class="vazio">Nenhum pedido de delivery no período.</p></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (historico(); as pagina) {
+        <app-paginacao
+          [pagina]="pagina.pagina"
+          [totalPaginas]="pagina.totalPaginas"
+          [total]="pagina.total"
+          [desabilitado]="carregandoHistorico()"
+          (paginaChange)="irParaPagina($event)"
+        ></app-paginacao>
+      }
     }
   </section>
 </div>
