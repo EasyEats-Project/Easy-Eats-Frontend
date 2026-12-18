@@ -264,6 +264,61 @@
   cursor: pointer;
 }
 
+/* Pedidos deste aparelho que ainda não terminaram */
+.meus-pedidos {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  background: #fff7ed;
+}
+
+.meus-pedidos h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #c2410c;
+}
+
+.meu-pedido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  color: #111827;
+  text-decoration: none;
+  border-top: 1px solid #fed7aa;
+}
+
+.meu-pedido span {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.meu-pedido small {
+  color: #6b7280;
+}
+
+a.botao-principal {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+.botao-secundario {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px;
+  background: transparent;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
 .botao-principal:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -289,9 +344,30 @@
   color: #9ca3af;
 }
 
-.confirmacao i {
+/* Só o ícone grande do topo: os ícones dos botões e do aviso têm o tamanho do texto */
+.confirmacao > i {
   font-size: 56px;
   color: #16a34a;
+}
+
+.acoes-confirmacao {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acoes-confirmacao .botao-principal,
+.acoes-confirmacao .botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 200px;
+  margin: 0;
+  padding: 11px 20px;
+  font-size: 14.5px;
 }
 
 .confirmacao h2 {

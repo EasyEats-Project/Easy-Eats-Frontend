@@ -1,0 +1,199 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--color-bg-page);
+}
+
+.pagina-pedido {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  color: var(--color-text);
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.cabecalho p {
+  margin: 6px 0 18px;
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+}
+
+.cartao {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.cartao h2 {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+/* Linha do tempo: bolinha à esquerda, ligada por um traço até a próxima etapa */
+.etapas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.etapa {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 22px;
+  color: var(--color-text-subtle);
+}
+
+.etapa:last-child {
+  padding-bottom: 0;
+}
+
+.etapa:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border);
+}
+
+.etapa.feita:not(:last-child)::after {
+  background: var(--color-success-text);
+}
+
+.bolinha {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-surface);
+  font-size: 15px;
+}
+
+.etapa.feita .bolinha {
+  border-color: var(--color-success-text);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.etapa.atual .bolinha {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--color-primary-focus-ring);
+}
+
+.etapa-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 7px;
+  font-size: 14.5px;
+}
+
+.etapa.feita,
+.etapa.atual {
+  color: var(--color-text);
+}
+
+.etapa-texto small {
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+}
+
+.confirmar-entrega {
+  margin-top: 18px;
+  padding: 13px;
+  font-size: 15px;
+}
+
+.atualiza {
+  margin: 16px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+}
+
+.cancelado {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.cancelado i {
+  font-size: 22px;
+}
+
+.cancelado p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.itens {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.itens li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.itens span {
+  font-weight: 700;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.vazio-pedido {
+  margin-top: 12vh;
+  text-align: center;
+}
+
+.vazio-pedido i {
+  font-size: 36px;
+  color: var(--color-text-subtle);
+}
+
+.vazio-pedido h1 {
+  margin: 10px 0 6px;
+  font-size: 20px;
+}
+
+.vazio-pedido p {
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .etapa.atual .bolinha {
+    animation: pulsar 2s ease-in-out infinite;
+  }
+}
+
+@keyframes pulsar {
+  50% {
+    box-shadow: 0 0 0 8px var(--color-primary-focus-ring);
+  }
+}

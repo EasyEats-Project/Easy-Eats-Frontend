@@ -33,10 +33,15 @@ describe('situacaoNaCozinha', () => {
 describe('DeliveryDashboard', () => {
   let fixture: ComponentFixture<DeliveryDashboard>;
   let component: DeliveryDashboard;
-  let vendaService: { abertas: ReturnType<typeof vi.fn>; listar: ReturnType<typeof vi.fn> };
+  let vendaService: {
+    abertas: ReturnType<typeof vi.fn>;
+    listar: ReturnType<typeof vi.fn>;
+    marcarEntregue: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     vendaService = {
+      marcarEntregue: vi.fn().mockReturnValue(of({})),
       abertas: vi.fn().mockReturnValue(
         of([venda(10, 'DELIVERY', 'João', 40), venda(11, 'RETIRADA', 'Maria'), venda(12, 'DELIVERY', 'Ana', 25)]),
       ),
@@ -78,6 +83,20 @@ describe('DeliveryDashboard', () => {
       0,
       20,
     );
+  });
+
+  it('só o pedido pronto tem "Marcar como entregue", e entregue vira selo', () => {
+    const [joao, ana] = component.abertos();
+
+    expect(component.podeMarcarEntregue(joao)).toBe(false); // em preparo
+    expect(component.podeMarcarEntregue(ana)).toBe(true); // pronto
+    expect(texto()).toContain('Marcar como entregue');
+
+    component.marcarEntregue(ana);
+
+    expect(vendaService.marcarEntregue).toHaveBeenCalledWith(12);
+    expect(component.sucesso()).toContain('#12');
+    expect(component.situacao({ ...ana, dataEntrega: '2026-03-10T13:40:00' })).toBe('ENTREGUE');
   });
 
   it('troca de página pede a página nova à API', () => {

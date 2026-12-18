@@ -2,18 +2,27 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { CarregandoComponent } from '../../components/carregando/carregando';
 import { FormatarTelefoneUtil } from '../utils/formatarTelefoneUtil';
 import { MensagemErroApiUtil } from '../utils/mensagemErroApiUtil';
 import { FORMA_PAGAMENTO_LABEL, FormaPagamento } from '../vendas/venda.service';
 import {
+  AcompanhamentoPedido,
   CardapioPublico,
   CardapioPublicoService,
   EnderecoEntrega,
+  MeusPedidosUtil,
   PedidoCardapioCriado,
   ProdutoCardapio,
+  SITUACOES_FINAIS,
   TipoEntrega,
+  tituloDaSituacao,
 } from './cardapio-publico.service';
+
+type PedidoEmAndamento = AcompanhamentoPedido & { codigo: string };
 
 interface ItemSacola {
   produto: ProdutoCardapio;
@@ -32,7 +41,7 @@ const CHAVE_CLIENTE = 'easyeats.cardapio.cliente';
 @Component({
   selector: 'app-cardapio-publico',
   standalone: true,
-  imports: [CurrencyPipe, FormsModule, CarregandoComponent],
+  imports: [CurrencyPipe, FormsModule, RouterLink, CarregandoComponent],
   templateUrl: './cardapio-publico.html',
   styleUrls: ['./cardapio-publico.scss'],
 })
@@ -50,6 +59,8 @@ export class CardapioPublicoPage implements OnInit {
   enviando = signal(false);
   erro = signal<string | null>(null);
   pedidoCriado = signal<PedidoCardapioCriado | null>(null);
+  meusPedidos = signal<PedidoEmAndamento[]>([]);
+  readonly tituloDaSituacao = tituloDaSituacao;
 
   // dados do cliente
   nome = '';
@@ -74,6 +85,7 @@ export class CardapioPublicoPage implements OnInit {
 
   ngOnInit(): void {
     this.restaurarCliente();
+    this.carregarMeusPedidos();
     this.service.buscarCardapio().subscribe({
       next: (cardapio) => {
         this.cardapio.set(cardapio);
@@ -85,6 +97,39 @@ export class CardapioPublicoPage implements OnInit {
         this.erro.set(MensagemErroApiUtil.extrair(erro, 'Não foi possível carregar o cardápio.'));
         this.carregando.set(false);
       },
+    });
+  }
+
+  /**
+   * Pedidos deste aparelho que ainda não terminaram. Só pergunta pelos códigos guardados aqui, então
+   * nenhum cliente vê o pedido de outro.
+   */
+  carregarMeusPedidos(): void {
+    const codigos = MeusPedidosUtil.listar();
+    if (codigos.length === 0) {
+      this.meusPedidos.set([]);
+      return;
+    }
+
+    forkJoin(
+      codigos.map((codigo) =>
+        this.service.acompanhar(codigo).pipe(
+          map((pedido): PedidoEmAndamento => ({ ...pedido, codigo })),
+          catchError((erro) => {
+            if (erro instanceof HttpErrorResponse && erro.status === 404) {
+              MeusPedidosUtil.remover(codigo);
+            }
+            return of(null);
+          }),
+        ),
+      ),
+    ).subscribe((pedidos) => {
+      const encontrados = pedidos.filter((pedido): pedido is PedidoEmAndamento => !!pedido);
+      // Entregue ou cancelado não volta mais: esquece o código para não perguntar de novo
+      encontrados
+        .filter((pedido) => SITUACOES_FINAIS.includes(pedido.situacao))
+        .forEach((pedido) => MeusPedidosUtil.remover(pedido.codigo));
+      this.meusPedidos.set(encontrados.filter((pedido) => !SITUACOES_FINAIS.includes(pedido.situacao)));
     });
   }
 
@@ -172,6 +217,9 @@ export class CardapioPublicoPage implements OnInit {
         next: (pedido) => {
           this.enviando.set(false);
           this.pedidoCriado.set(pedido);
+          if (pedido.codigoAcompanhamento) {
+            MeusPedidosUtil.adicionar(pedido.codigoAcompanhamento);
+          }
           this.sacola.set([]);
           this.observacao = '';
           this.trocoPara = null;
@@ -188,6 +236,7 @@ export class CardapioPublicoPage implements OnInit {
   novoPedido(): void {
     this.pedidoCriado.set(null);
     this.etapa.set('cardapio');
+    this.carregarMeusPedidos();
   }
 
   // Lembra nome, telefone e endereço neste aparelho para o próximo pedido

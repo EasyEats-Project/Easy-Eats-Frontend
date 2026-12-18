@@ -19,6 +19,10 @@
     </div>
   }
 
+  @if (sucesso()) {
+    <div class="alerta alerta-sucesso"><i class="bi bi-check-circle"></i><span class="alerta-texto">{{ sucesso() }}</span></div>
+  }
+
   <div class="grid-stats">
     <div class="stat-card">
       <div class="stat-icon roxo"><i class="bi bi-scooter"></i></div>
@@ -81,6 +85,19 @@
               }
             </div>
             <div class="linha-acoes">
+              @if (podeMarcarEntregue(venda)) {
+                <button
+                  type="button"
+                  class="btn btn-sucesso btn-sm"
+                  [disabled]="entregandoId() !== null"
+                  (click)="marcarEntregue(venda)"
+                >
+                  <i class="bi bi-check2-circle"></i>
+                  {{ entregandoId() === venda.id ? 'Salvando...' : 'Marcar como entregue' }}
+                </button>
+              } @else if (venda.dataEntrega) {
+                <span class="entregue-as">Entregue às {{ venda.dataEntrega | date: 'HH:mm' }}</span>
+              }
               <a class="btn btn-secundario btn-sm" [routerLink]="['/conta', venda.id]" title="Receber e finalizar o pedido">
                 <i class="bi bi-receipt"></i> Conta
               </a>

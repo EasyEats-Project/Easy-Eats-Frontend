@@ -26,6 +26,12 @@ export const routes: Routes = [
     title: 'Cardápio',
     loadComponent: () => import('./cardapio-publico/cardapio-publico').then((m) => m.CardapioPublicoPage),
   },
+  // Acompanhamento do pedido do cardápio digital: público, protegido só pelo código aleatório da URL
+  {
+    path: 'cardapio/pedido/:codigo',
+    title: 'Acompanhar pedido',
+    loadComponent: () => import('./acompanhar-pedido/acompanhar-pedido').then((m) => m.AcompanharPedido),
+  },
 
   {
     path: '',

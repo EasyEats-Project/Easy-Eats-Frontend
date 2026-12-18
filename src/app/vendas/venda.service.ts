@@ -108,6 +108,8 @@ export interface VendaResumo {
   usuarioFechamento: string | null;
   dataFechamento: string | null;
   valorTotal: number;
+  /** Delivery: quando foi marcado como entregue (pela loja ou pelo cliente). */
+  dataEntrega?: string | null;
 }
 
 export interface OcupacaoMesa {
@@ -255,6 +257,11 @@ export class VendaService {
 
   finalizar(id: number): Observable<Venda> {
     return this.comNomes(this.http.post<ApiVenda>(`${API_URL}/${id}/finalizar`, {}));
+  }
+
+  /** Delivery entregue ao cliente. Exige o pedido pronto na cozinha; não finaliza a venda. */
+  marcarEntregue(id: number): Observable<Venda> {
+    return this.comNomes(this.http.post<ApiVenda>(`${API_URL}/${id}/entregar`, {}));
   }
 
   cancelar(id: number, cancelamento: CancelamentoPayload): Observable<Venda> {
