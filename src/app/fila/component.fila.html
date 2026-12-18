@@ -67,6 +67,9 @@
               <span class="espera" [title]="'Criado às ' + (pedido.dataCriacao | date: 'HH:mm')">
                 <i class="bi bi-clock"></i> {{ minutosEspera(pedido) }} min
               </span>
+              @if (pedido.tipoVenda === 'DELIVERY') {
+                <span class="badge roxo"><i class="bi bi-scooter"></i> Delivery</span>
+              }
               <span class="badge status-{{ pedido.status }}">{{ statusLabel[pedido.status] }}</span>
               <button
                 type="button"

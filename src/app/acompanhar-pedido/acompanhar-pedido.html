@@ -1,0 +1,94 @@
+<main class="pagina-pedido">
+  @if (carregando() && !pedido()) {
+    <app-carregando texto="Buscando seu pedido..."></app-carregando>
+  } @else if (naoEncontrado()) {
+    <section class="cartao vazio-pedido">
+      <i class="bi bi-search"></i>
+      <h1>Pedido não encontrado</h1>
+      <p>Confira o link recebido ao fazer o pedido.</p>
+      <a class="btn btn-primario" routerLink="/cardapio">Ver o cardápio</a>
+    </section>
+  } @else if (pedido(); as p) {
+    <header class="cabecalho">
+      <h1>Pedido #{{ p.numeroPedido }}</h1>
+      <p>
+        {{ p.tipoEntrega === 'DELIVERY' ? 'Delivery' : 'Retirada' }} · feito às {{ p.dataPedido | date: 'HH:mm' }}
+        @if (p.nomeCliente) {
+          · {{ p.nomeCliente }}
+        }
+      </p>
+    </header>
+
+    @if (erro()) {
+      <div class="alerta alerta-aviso" role="status">
+        <i class="bi bi-wifi-off"></i>
+        <span class="alerta-texto">{{ erro() }} Tentamos de novo em instantes.</span>
+      </div>
+    }
+
+    @if (p.situacao === 'CANCELADO') {
+      <section class="cartao cancelado" role="status">
+        <i class="bi bi-x-circle"></i>
+        <div>
+          <strong>Pedido cancelado</strong>
+          <p>Se tiver dúvida, fale com a loja pelo WhatsApp.</p>
+        </div>
+      </section>
+    } @else {
+      <section class="cartao" aria-label="Andamento do pedido">
+        <ol class="etapas">
+          @for (etapa of etapas(); track etapa.situacao; let i = $index) {
+            <li
+              class="etapa"
+              [class.feita]="i < etapaAtual()"
+              [class.atual]="i === etapaAtual()"
+              [attr.aria-current]="i === etapaAtual() ? 'step' : null"
+            >
+              <span class="bolinha"><i class="bi" [class]="i < etapaAtual() ? 'bi-check-lg' : etapa.icone"></i></span>
+              <span class="etapa-texto">
+                <strong>{{ etapa.titulo }}</strong>
+                @if (i === etapaAtual()) {
+                  <small>Atualizado às {{ p.dataAtualizacao | date: 'HH:mm' }}</small>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+        @if (podeConfirmarEntrega()) {
+          <button
+            type="button"
+            class="btn btn-sucesso btn-bloco confirmar-entrega"
+            [disabled]="confirmando()"
+            (click)="confirmarEntrega()"
+          >
+            <i class="bi bi-check2-circle"></i> {{ confirmando() ? 'Confirmando...' : 'Recebi meu pedido' }}
+          </button>
+        }
+        @if (p.situacao !== 'CONCLUIDO') {
+          <p class="atualiza"><i class="bi bi-arrow-repeat"></i> Esta página atualiza sozinha.</p>
+        }
+      </section>
+    }
+
+    <section class="cartao">
+      <h2>Resumo</h2>
+      <ul class="itens">
+        @for (item of p.itens; track $index) {
+          <li><span>{{ item.quantidade }}×</span> {{ item.nome }}</li>
+        }
+      </ul>
+      <div class="total">
+        <span>Total{{ p.formaPagamento ? ' · ' + formaLabel[p.formaPagamento] : '' }}</span>
+        <strong>{{ p.total | currency: 'BRL' }}</strong>
+      </div>
+    </section>
+
+    <a class="btn btn-secundario btn-bloco" routerLink="/cardapio">Fazer outro pedido</a>
+  } @else if (erro()) {
+    <div class="alerta alerta-erro" role="alert">
+      <i class="bi bi-exclamation-circle"></i>
+      <span class="alerta-texto">{{ erro() }}</span>
+    </div>
+    <button type="button" class="btn btn-secundario btn-bloco" (click)="carregar()">Tentar de novo</button>
+  }
+</main>

@@ -12,7 +12,7 @@ import { PERFIS_GESTAO } from './auth/auth.service';
  *
  * Telas sem API (comandas, clientes, fidelidade, cupons, fornecedores,
  * pedidos de compra, cardápio digital, grupos de acesso, configurações,
- * confirmar pedido, delivery e superadmin) continuam
+ * confirmar pedido, relatórios de delivery e superadmin) continuam
  * no projeto, mas fora das rotas até o backend expor os respectivos endpoints.
  */
 export const routes: Routes = [
@@ -25,6 +25,12 @@ export const routes: Routes = [
     path: 'cardapio',
     title: 'Cardápio',
     loadComponent: () => import('./cardapio-publico/cardapio-publico').then((m) => m.CardapioPublicoPage),
+  },
+  // Acompanhamento do pedido do cardápio digital: público, protegido só pelo código aleatório da URL
+  {
+    path: 'cardapio/pedido/:codigo',
+    title: 'Acompanhar pedido',
+    loadComponent: () => import('./acompanhar-pedido/acompanhar-pedido').then((m) => m.AcompanharPedido),
   },
 
   {
@@ -144,6 +150,13 @@ export const routes: Routes = [
         title: 'Lançamentos do Caixa',
         canActivate: [perfilGuard(PERFIS_GESTAO)],
         loadComponent: () => import('./gestao-financeira/gestao-financeira').then((m) => m.GestaoFinanceira),
+      },
+      {
+        path: 'delivery',
+        title: 'Delivery',
+        canActivate: [perfilGuard(PERFIS_GESTAO)],
+        loadComponent: () =>
+          import('./delivery-dashboard/delivery-dashboard').then((m) => m.DeliveryDashboard),
       },
       {
         path: 'integracao-whatsapp',
